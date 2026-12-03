@@ -121,17 +121,41 @@ async function mostrar(vista) {
     cont.innerHTML = '<div class="error">' + esc(e.message) + '</div>';
   }
 }
+// El modal es una hoja inferior en celular (hoja.html). Cada apertura tiene su número: la salida
+// animada de un modal viejo nunca borra uno abierto después.
+let numeroModal = 0;
+let hojaActual = null;
 function abrirModal(html) {
   const m = $('#modal');
+  const numero = ++numeroModal;
+  m.classList.remove('saliendo');
   m.innerHTML = '<div class="modal-fondo"></div><div class="modal-caja" role="dialog" aria-modal="true">' + html + '</div>';
   m.hidden = false;
   m.querySelector('.modal-fondo').onclick = cerrarModal;
-  return m.querySelector('.modal-caja');
+  const main = $('main');
+  main.style.transformOrigin = '50% ' + (window.scrollY + window.innerHeight / 2) + 'px';
+  document.body.classList.add('hoja-abierta');
+  const caja = m.querySelector('.modal-caja');
+  hojaActual = activarHoja(caja, () => {
+    if (numero !== numeroModal) return;
+    m.hidden = true;
+    m.innerHTML = '';
+    m.classList.remove('saliendo');
+  });
+  return caja;
 }
-function cerrarModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+function cerrarModal() {
+  if (!hojaActual) return;
+  const hoja = hojaActual;
+  hojaActual = null;
+  $('#modal').classList.add('saliendo');
+  document.body.classList.remove('hoja-abierta');
+  hoja.cerrar();
+}
 
 async function iniciar() {
   pintarIconos();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) cerrarModal(); });
   document.querySelectorAll('[data-vista]').forEach(b => { b.onclick = () => mostrar(b.dataset.vista); });
   const botonesMas = document.querySelectorAll('.boton-mas');
   botonesMas.forEach(b => { b.onclick = () => abrirFormMovimiento(); });

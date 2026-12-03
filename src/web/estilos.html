@@ -161,7 +161,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
 /* Botón flotante, modal y aviso */
 #modal { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; }
 #modal[hidden] { display: none; }
-.modal-fondo { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); }
+.modal-fondo { position: absolute; inset: 0; background: rgba(0, 0, 0, .4); animation: fondo-entra 250ms ease-out; transition: opacity 250ms ease-out; }
+#modal.saliendo { pointer-events: none; }
+#modal.saliendo .modal-fondo { opacity: 0; }
+@keyframes fondo-entra { from { opacity: 0; } }
+.modal-caja.aparece { animation: modal-entra 200ms ease-out; }
+@keyframes modal-entra { from { opacity: 0; transform: scale(.96); } }
+.asa { width: 36px; height: 5px; border-radius: 3px; background: #5A5A5F; margin: -12px auto 12px; touch-action: none; cursor: grab; }
+.asa::before { content: ''; display: block; height: 30px; margin-top: -12px; }
 .modal-caja { position: relative; background: var(--superficie); border: 0; border-radius: var(--radio); padding: 20px; width: min(480px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow: auto; }
 #aviso { position: fixed; left: 50%; transform: translateX(-50%); bottom: 100px; background: var(--cristal); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); border: 0.5px solid var(--separador-cristal); padding: 12px 18px; border-radius: 99px; z-index: 20; max-width: calc(100% - 32px); font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: aviso-entra 200ms ease-out; }
 #aviso[hidden] { display: none; }
@@ -252,7 +259,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
   .borde-pie { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 4; pointer-events: none;
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 92%, transparent) 70%); }
   #modal { align-items: flex-end; }
-  .modal-caja { width: 100%; border-radius: var(--radio) var(--radio) 0 0; max-height: 92%; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  main { transition: transform 350ms cubic-bezier(.2, .8, .2, 1), border-radius 350ms; }
+  body.hoja-abierta main { transform: scale(.94); border-radius: var(--radio); overflow: hidden; }
+  .modal-caja .titulo-modal { touch-action: none; }
+  .modal-caja { padding-top: 18px; will-change: transform; width: 100%; border-radius: var(--radio) var(--radio) 0 0; max-height: 92%; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
 .pasos-telegram { margin: 0 0 12px; padding-left: 20px; color: var(--texto-2); font-size: 13px; line-height: 1.6; }
 .pasos-telegram code, .codigo-telegram { font-family: ui-monospace, Consolas, monospace; }
@@ -260,6 +270,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
 
 /* Accesibilidad: movimiento, transparencia y contraste del sistema. */
 @media (prefers-reduced-motion: reduce) {
+  body.hoja-abierta main { transform: none; }
+  .modal-caja.aparece { animation: fondo-entra 200ms ease-out; }
   button:active:not(:disabled), .item:active, .fila-prestamo:active, .abrir-fijo:active, .chip:active { transform: none; }
   #aviso { animation: none; }
 }
