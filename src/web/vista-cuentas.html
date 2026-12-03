@@ -11,7 +11,7 @@ VISTAS.cuentas = async function (cont) {
     '<div class="sub">' + esc(c.banco + ' · ' + etiquetaTipo(c.tipo) + ' · ' + c.moneda + textoNumeros(c.numeros) + (c.yape ? ' · Yape' : '')) + '</div></div>' +
     (c.activa ? '<div class="num ' + (saldo(c.id) < 0 ? 'neg' : '') + '">' + dinero(saldo(c.id)) + '</div>' : '') + '</div>').join('');
   cont.innerHTML = '<div class="cabecera"><h1>Cuentas</h1><button class="boton" id="nueva-cuenta">+ Nueva cuenta</button></div>' +
-    '<div class="lista">' + (items || '<div class="vacio">Aún no tienes cuentas.</div>') + '</div>' +
+    '<div class="lista' + (items ? ' grupo' : '') + '">' + (items || '<div class="vacio">Aún no tienes cuentas.</div>') + '</div>' +
     '<p class="tenue" style="font-size:13px">Saldos en soles. Las tarjetas de crédito muestran la deuda en negativo.</p>';
   $('#nueva-cuenta').onclick = () => abrirFormCuenta();
   cont.querySelectorAll('[data-id]').forEach(el => {

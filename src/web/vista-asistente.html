@@ -82,7 +82,7 @@ VISTAS.asistente = async function (cont) {
       '<button type="button" class="boton" data-quitar="' + i + '" aria-label="Quitar">✕</button></div>').join('');
     cont.innerHTML = '<div class="asistente">' + barra() + '<h1>Tus cuentas</h1>' +
       '<p class="tenue">Agrega cada tarjeta, cuenta o billetera que usas. Los últimos 4 dígitos sirven para reconocer los correos del banco.</p>' +
-      '<div class="lista">' + lista + '</div>' +
+      (lista ? '<div class="lista grupo">' + lista + '</div>' : '') +
       '<section class="tarjeta">' +
         campo('Nombre', '<input class="entrada" id="w-c-nombre" placeholder="Ej.: Débito BCP">') +
         '<div class="dos-col">' + campo('Banco', seleccion('w-c-banco', op.bancos, 'BCP')) + campo('Tipo', seleccion('w-c-tipo', op.tiposCuenta, 'debito', op.tiposCuenta.map(etiquetaTipo))) + '</div>' +

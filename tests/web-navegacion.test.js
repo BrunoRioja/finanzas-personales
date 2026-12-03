@@ -35,3 +35,14 @@ test('navegación: sin instalar se esconde toda la navegación', () => {
   for (const sel of ['\\.capsula', '\\.boton-mas', '#boton-ajustes', '\\.borde-pie'])
     assert.match(css, new RegExp('body\\.sin-instalar ' + sel + '[ ,{]'), sel);
 });
+
+test('listas: fondoIcono tiñe con el color de la categoría y rechaza lo que no es #rrggbb', () => {
+  const { fondoIcono } = cliente();
+  assert.equal(fondoIcono('#3ddc97'), 'background-color:#3ddc9740');
+  assert.equal(fondoIcono('#3DDC97'), 'background-color:#3DDC9740');
+  for (const malo of ['', undefined, 'red', '#fff', '#3ddc97"><script>']) assert.equal(fondoIcono(malo), '');
+});
+
+test('listas: Movimientos agrupa los ítems de cada día', () => {
+  assert.match(leerWeb('vista-movimientos'), /class="grupo"/);
+});

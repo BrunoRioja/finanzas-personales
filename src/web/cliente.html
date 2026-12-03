@@ -20,6 +20,10 @@ const ICONOS = (function () {
     chevron: svg('<path d="M9 6l6 6-6 6"/>', 2.4),
   };
 })();
+// Fondo del icono de una categoría: su color al 25% (40 en hex). Solo acepta #rrggbb.
+function fondoIcono(color) {
+  return /^#[0-9a-f]{6}$/i.test(color || '') ? 'background-color:' + color + '40' : '';
+}
 function pintarIconos(raiz) {
   (raiz || document).querySelectorAll('[data-icono]').forEach(el => { el.innerHTML = ICONOS[el.dataset.icono] || ''; });
 }

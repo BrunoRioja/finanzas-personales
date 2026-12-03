@@ -89,10 +89,15 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
 
 /* Listas */
 .lista { display: flex; flex-direction: column; }
-.dia { font-size: 12px; color: var(--texto-2); margin: 14px 0 6px; display: flex; justify-content: space-between; }
+.dia { font-size: 13px; color: var(--texto-2); margin: 18px 0 6px; padding: 0 4px; display: flex; justify-content: space-between; }
 .item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--superficie); border: 0; border-radius: var(--radio); margin-bottom: 6px; cursor: pointer; }
 .item .icono { width: 30px; height: 30px; border-radius: 8px; background: var(--superficie-2); display: flex; align-items: center; justify-content: center; flex: none; font-size: 16px; }
 .item .cuerpo { flex: 1; min-width: 0; }
+/* Celdas agrupadas (iOS): un bloque redondeado, separador fino que empieza después del icono. */
+.grupo { background: var(--superficie); border-radius: var(--radio); overflow: hidden; margin-bottom: 6px; }
+.grupo .item { position: relative; background: none; border-radius: 0; margin: 0; padding: 10px 16px; min-height: 56px; }
+.grupo .item + .item::before { content: ''; position: absolute; top: 0; left: 58px; right: 0; border-top: 0.5px solid var(--borde); }
+.grupo .item:active { transform: none; background: var(--superficie-2); }
 .item .titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item .sub { font-size: 13px; color: var(--texto-2); }
 .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -131,6 +136,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
 
 /* Por revisar y dividir */
 .franja { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; background: var(--superficie); border: 0; color: var(--texto); border-radius: var(--radio); padding: 10px 14px; margin-bottom: 12px; cursor: pointer; text-align: left; font-size: 17px; }
+.franja .icono-franja { width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--alerta); color: #000000; display: flex; align-items: center; justify-content: center; }
+.franja .icono-franja svg { width: 18px; height: 18px; }
+.franja .texto-franja { flex: 1; }
+.franja .chevron { display: flex; color: var(--texto-2); }
+.franja .chevron svg { width: 16px; height: 16px; }
 .ambito-detalle summary { list-style: none; }
 .ambito-detalle summary::-webkit-details-marker { display: none; }
 .fila-simple.sub { padding: 5px 4px 5px 28px; font-size: 12px; color: var(--texto-2); }

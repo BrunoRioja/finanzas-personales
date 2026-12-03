@@ -7,7 +7,8 @@ VISTAS.inicio = async function (cont) {
   const sinPagos = !d.proximosPagos;
   cont.innerHTML =
     '<div class="cabecera"><h1>Hola, ' + esc(estado.catalogos.config.nombre) + '</h1>' + selectorMes() + '</div>' +
-    (d.porRevisar ? '<button type="button" class="franja" id="ir-revisar"><span>🔔 <b>' + d.porRevisar + '</b> por revisar</span><span>→</span></button>' : '') +
+    (d.porRevisar ? '<button type="button" class="franja" id="ir-revisar"><span class="icono-franja" data-icono="campana"></span><span class="texto-franja"><b>' + d.porRevisar + '</b> ' +
+      (d.porRevisar === 1 ? 'movimiento' : 'movimientos') + ' por revisar</span><span class="chevron" data-icono="chevron"></span></button>' : '') +
     '<div class="tablero' + (sinPagos ? ' sin-pagos' : '') + '">' +
       bloqueResumen(d) +
       bloqueProximosPagos(d.proximosPagos) +
@@ -17,6 +18,7 @@ VISTAS.inicio = async function (cont) {
       '<div class="area-tendencia pila-tablero">' + bloquePrestamos(d.prestamos) + bloqueTendencia(d.tendencia, d.mes) + '</div>' +
     '</div>';
   enlazarMes(cont);
+  pintarIconos(cont);
   const franja = $('#ir-revisar');
   if (franja) franja.onclick = () => mostrar('revisar');
   const irPresupuestos = $('#ir-presupuestos');
