@@ -8,24 +8,30 @@
 <body>
   <div id="banner-demo" hidden>Modo demo: estás viendo datos ficticios.</div>
   <header class="barra">
-    <span class="marca">💸 Finanzas</span>
-    <nav>
-      <button class="pestana" data-vista="inicio">Inicio</button>
-      <button class="pestana" data-vista="movimientos">Movimientos</button>
-      <button class="pestana" data-vista="presupuestos">Presupuestos</button>
-      <button class="pestana" data-vista="cuentas">Cuentas</button>
-      <button class="pestana" data-vista="ajustes">Ajustes</button>
-    </nav>
+    <span class="marca">Finanzas</span>
+    <div class="dock">
+      <nav class="capsula" aria-label="Secciones">
+        <button class="pestana" data-vista="inicio"><span data-icono="inicio"></span><span>Inicio</span></button>
+        <button class="pestana" data-vista="movimientos"><span data-icono="movimientos"></span><span>Movimientos</span></button>
+        <button class="pestana" data-vista="presupuestos"><span data-icono="presupuestos"></span><span>Presupuestos</span></button>
+        <button class="pestana" data-vista="cuentas"><span data-icono="cuentas"></span><span>Cuentas</span></button>
+        <button class="pestana" data-vista="ajustes"><span data-icono="ajustes"></span><span>Ajustes</span></button>
+      </nav>
+      <button class="boton-mas" title="Nuevo movimiento" aria-label="Nuevo movimiento" data-icono="mas" hidden></button>
+    </div>
   </header>
+  <button id="boton-ajustes" class="pestana" data-vista="ajustes" aria-label="Ajustes"><span data-icono="ajustes"></span></button>
   <main id="vista"></main>
-  <nav class="barra-movil">
-    <button class="pestana" data-vista="inicio"><span>📊</span>Inicio</button>
-    <button class="pestana" data-vista="movimientos"><span>🧾</span>Movimientos</button>
-    <button class="pestana" data-vista="presupuestos"><span>🎯</span>Presupuestos</button>
-    <button class="pestana" data-vista="cuentas"><span>🏦</span>Cuentas</button>
-    <button class="pestana" data-vista="ajustes"><span>⚙️</span>Ajustes</button>
-  </nav>
-  <button id="fab" title="Nuevo movimiento" aria-label="Nuevo movimiento" hidden>+</button>
+  <div class="borde-pie" aria-hidden="true"></div>
+  <div class="dock dock-movil">
+    <nav class="barra-movil capsula" aria-label="Secciones">
+      <button class="pestana" data-vista="inicio"><span data-icono="inicio"></span><span>Inicio</span></button>
+      <button class="pestana" data-vista="movimientos"><span data-icono="movimientos"></span><span>Movim.</span></button>
+      <button class="pestana" data-vista="presupuestos"><span data-icono="presupuestos"></span><span>Presup.</span></button>
+      <button class="pestana" data-vista="cuentas"><span data-icono="cuentas"></span><span>Cuentas</span></button>
+    </nav>
+    <button class="boton-mas" title="Nuevo movimiento" aria-label="Nuevo movimiento" data-icono="mas" hidden></button>
+  </div>
   <div id="modal" hidden></div>
   <div id="aviso" role="status" hidden></div>
   <?!= incluir_('web/cliente'); ?>

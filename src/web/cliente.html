@@ -5,6 +5,24 @@ const VISTAS = {};
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const estado = { vista: 'inicio', mes: mesActual(), catalogos: null, filtro: {}, irA: '' };
 
+// Iconos de línea (24×24, trazo del color del texto). Decorativos: el botón lleva su etiqueta.
+const ICONOS = (function () {
+  const svg = (cuerpo, grosor) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (grosor || 2) +
+    '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + cuerpo + '</svg>';
+  return {
+    inicio: svg('<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>'),
+    movimientos: svg('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+    presupuestos: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+    cuentas: svg('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>'),
+    ajustes: svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),
+    mas: svg('<path d="M12 5v14M5 12h14"/>', 2.6),
+    campana: svg('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 2.2),
+    chevron: svg('<path d="M9 6l6 6-6 6"/>', 2.4),
+  };
+})();
+function pintarIconos(raiz) {
+  (raiz || document).querySelectorAll('[data-icono]').forEach(el => { el.innerHTML = ICONOS[el.dataset.icono] || ''; });
+}
 function pad2(n) { return String(n).padStart(2, '0'); }
 function mesActual() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
 function hoyIso() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -109,13 +127,15 @@ function abrirModal(html) {
 function cerrarModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
 
 async function iniciar() {
+  pintarIconos();
   document.querySelectorAll('[data-vista]').forEach(b => { b.onclick = () => mostrar(b.dataset.vista); });
-  $('#fab').onclick = () => abrirFormMovimiento();
+  const botonesMas = document.querySelectorAll('.boton-mas');
+  botonesMas.forEach(b => { b.onclick = () => abrirFormMovimiento(); });
   try {
     const est = await api('estadoInstalacion');
     $('#banner-demo').hidden = !est.modoDemo;
     document.body.classList.toggle('sin-instalar', !est.instalado);
-    $('#fab').hidden = !est.instalado;
+    botonesMas.forEach(b => { b.hidden = !est.instalado; });
     if (!est.instalado) return mostrar('asistente');
     await cargarCatalogos();
     return mostrar('inicio');
