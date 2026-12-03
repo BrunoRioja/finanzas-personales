@@ -36,3 +36,10 @@ test('hoja: pasoResorte hereda la velocidad del dedo', () => {
   const lanzado = h.pasoResorte({ x: 0, v: 3000 }, 600, 1 / 60);
   assert.ok(lanzado.x > quieto.x);
 });
+
+test('hoja: velocidadAlSoltar ignora un arrastre viejo si el dedo se quedó quieto', () => {
+  const muestras = [{ y: 100, t: 1000 }, { y: 200, t: 1100 }]; // 1000 px/s
+  assert.ok(Math.abs(h.velocidadAlSoltar(muestras, 1110) - 1000) < 1e-9);
+  assert.strictEqual(h.velocidadAlSoltar(muestras, 2100), 0); // soltó un segundo después
+  assert.strictEqual(h.velocidadAlSoltar([{ y: 5, t: 10 }], 12), 0);
+});

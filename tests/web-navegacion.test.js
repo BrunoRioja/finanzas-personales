@@ -46,3 +46,27 @@ test('listas: fondoIcono tiñe con el color de la categoría y rechaza lo que no
 test('listas: Movimientos agrupa los ítems de cada día', () => {
   assert.match(leerWeb('vista-movimientos'), /class="grupo"/);
 });
+
+test('modal: reabrir sobre una hoja abierta no repite la entrada; abrir tras cerrar sí', () => {
+  const clases = () => { const c = new Set(); return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x), toggle: (x, si) => (si ? c.add(x) : c.delete(x)) }; };
+  const caja = {};
+  const modal = { classList: clases(), hidden: true, innerHTML: '', querySelector: s => (s === '.modal-caja' ? caja : {}) };
+  const elementos = { '#modal': modal, main: { style: {} } };
+  const llamadas = [];
+  const c = scriptDe('cliente', {
+    document: { addEventListener() {}, body: { classList: clases() }, querySelector: s => elementos[s] },
+    window: { scrollY: 0, innerHeight: 800 },
+    activarHoja: (cj, alCerrar, opciones) => { llamadas.push(opciones || {}); return { cerrar: alCerrar }; },
+  });
+  c.abrirModal('<p>uno</p>');
+  c.abrirModal('<p>uno actualizado</p>');
+  c.cerrarModal();
+  c.abrirModal('<p>dos</p>');
+  assert.deepStrictEqual(llamadas.map(o => !!o.sinEntrada), [false, true, false]);
+});
+
+test('navegación: la marca de laptop flota sobre el contenido con fondo de cristal', () => {
+  const regla = leerWeb('estilos').match(/\n\.marca \{[^}]*\}/)[0];
+  assert.match(regla, /backdrop-filter:\s*blur/);
+  assert.match(regla, /background:\s*var\(--cristal\)/);
+});

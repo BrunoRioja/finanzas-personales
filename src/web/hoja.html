@@ -28,12 +28,23 @@ function pasoResorte(e, objetivo, dt, respuesta = 0.35, amortiguacion = 1) {
   return { x: e.x + v * dt, v: v };
 }
 
+// Velocidad del dedo al soltar (px/s) según las últimas muestras. Si el dedo se quedó quieto
+// más de 80 ms antes de soltar, la velocidad es 0: un arrastre rápido viejo no lanza la hoja.
+function velocidadAlSoltar(muestras, tSoltar) {
+  const a = muestras[0];
+  const b = muestras[muestras.length - 1];
+  if (tSoltar - b.t > 80 || b.t <= a.t) return 0;
+  return (b.y - a.y) / ((b.t - a.t) / 1000);
+}
+
 function prefiereMenosMovimiento() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function pantallaCelular() { return window.matchMedia('(max-width: 720px)').matches; }
 
 // Anima la entrada de `caja` y, en celular, la deja arrastrar desde el asa o el título.
-// `alCerrar` se llama cuando la salida termina.
-function activarHoja(caja, alCerrar) {
+// `alCerrar` se llama cuando la salida termina. Con `sinEntrada`, la hoja ya estaba a la vista
+// (se reemplazó su contenido): aparece en su lugar, sin animar.
+function activarHoja(caja, alCerrar, opciones) {
+  const sinEntrada = !!(opciones && opciones.sinEntrada);
   const comoHoja = pantallaCelular() && !prefiereMenosMovimiento();
   let pos = { x: 0, v: 0 };
   let raf = 0;
@@ -71,7 +82,7 @@ function activarHoja(caja, alCerrar) {
   }
 
   if (!comoHoja) {
-    caja.classList.add('aparece');
+    if (!sinEntrada) caja.classList.add('aparece');
     return { cerrar: salir };
   }
 
@@ -79,8 +90,8 @@ function activarHoja(caja, alCerrar) {
   asa.className = 'asa';
   asa.setAttribute('aria-hidden', 'true');
   caja.insertBefore(asa, caja.firstChild);
-  poner(alto());
-  animarA(0);
+  if (sinEntrada) poner(0);
+  else { poner(alto()); animarA(0); }
 
   // Solo el asa y el título arrastran: el resto de la hoja hace scroll normal.
   const agarres = [asa].concat(Array.from(caja.querySelectorAll('.titulo-modal')));
@@ -97,13 +108,11 @@ function activarHoja(caja, alCerrar) {
         muestras.push({ y: ev.clientY, t: ev.timeStamp });
         while (muestras.length > 2 && ev.timeStamp - muestras[0].t > 100) muestras.shift();
       };
-      const soltar = () => {
+      const soltar = ev => {
         el.removeEventListener('pointermove', mover);
         el.removeEventListener('pointerup', soltar);
         el.removeEventListener('pointercancel', soltar);
-        const a = muestras[0];
-        const b = muestras[muestras.length - 1];
-        const velocidad = b.t > a.t ? (b.y - a.y) / ((b.t - a.t) / 1000) : 0;
+        const velocidad = velocidadAlSoltar(muestras, ev.timeStamp);
         pos.v = velocidad; // la animación sigue a la velocidad del dedo
         if (decidirCierre(pos.x, velocidad, alto())) alCerrarPorGesto();
         else animarA(0);

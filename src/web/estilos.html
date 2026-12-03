@@ -28,7 +28,8 @@ button:active:not(:disabled), .item:active, .fila-prestamo:active, .abrir-fijo:a
 /* Navegación: cápsula de cristal flotante + botón + aparte (laptop arriba al centro, celular abajo). */
 .barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px 24px; pointer-events: none; }
 .barra > * { pointer-events: auto; }
-.marca { position: absolute; left: 24px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.marca { position: absolute; left: 24px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; padding: 10px 16px; border-radius: 99px;
+  background: var(--cristal); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); border: 0.5px solid var(--separador-cristal); }
 .dock { display: flex; align-items: center; gap: 12px; }
 .capsula { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 6px; border-radius: 99px;
   background: var(--cristal); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
@@ -163,6 +164,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
 #modal[hidden] { display: none; }
 .modal-fondo { position: absolute; inset: 0; background: rgba(0, 0, 0, .4); animation: fondo-entra 250ms ease-out; transition: opacity 250ms ease-out; }
 #modal.saliendo { pointer-events: none; }
+#modal.sin-entrada .modal-fondo { animation: none; }
 #modal.saliendo .modal-fondo { opacity: 0; }
 @keyframes fondo-entra { from { opacity: 0; } }
 .modal-caja.aparece { animation: modal-entra 200ms ease-out; }
@@ -276,7 +278,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 24px 110px; }
   #aviso { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .capsula { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .capsula, .marca { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .borde-pie { display: none !important; }
   #aviso { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
