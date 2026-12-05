@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [0.11.0] — 2026-12-03
+
+### Cambiado
+- Nuevo estilo visual inspirado en iOS: fondo negro, celdas agrupadas, la fuente del sistema con títulos grandes y cifras más legibles.
+- Navegación en una cápsula de cristal flotante con iconos de línea y el botón + aparte: abajo en el celular, arriba al centro en la laptop. En el celular, Ajustes pasa a un botón arriba a la derecha.
+- Movimientos se agrupa por día en bloques, y cada categoría muestra su emoji sobre su color.
+- En el celular, los formularios se abren como una hoja inferior que se puede arrastrar y lanzar hacia abajo para cerrarla; Escape también cierra.
+- El botón Guardar pasa a violeta; el verde queda para los montos positivos.
+- La app respeta "reducir movimiento", "reducir transparencia" y "aumentar contraste" del sistema.
+
 ## [0.10.0] — 2026-10-25
 
 ### Agregado

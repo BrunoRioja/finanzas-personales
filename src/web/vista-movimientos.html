@@ -44,13 +44,14 @@ function pintarLista(movs) {
   let dia = '';
   visibles.forEach(m => {
     if (m.fecha !== dia) {
+      if (dia) html += '</div>';
       dia = m.fecha;
       const gastoDia = visibles.filter(x => x.fecha === dia && x.tipo === 'gasto').reduce((s, x) => s + x.monto_pen, 0);
-      html += '<div class="dia"><span>' + fechaLarga(dia) + '</span><span class="num">' + (gastoDia ? dinero(gastoDia) : '') + '</span></div>';
+      html += '<div class="dia"><span>' + fechaLarga(dia) + '</span><span class="num">' + (gastoDia ? dinero(gastoDia) : '') + '</span></div><div class="grupo">';
     }
     html += itemMovimiento(m);
   });
-  lista.innerHTML = html;
+  lista.innerHTML = html + '</div>';
   lista.querySelectorAll('[data-id]').forEach(el => {
     el.onclick = () => { const m = visibles.find(x => x.id === el.dataset.id); if (m.dividido) abrirDividir(m); else abrirFormMovimiento(m); };
   });
@@ -61,6 +62,7 @@ function itemMovimiento(m) {
   let titulo;
   let sub;
   let clase = '';
+  let fondo = '';
   let etiquetaAmb = '';
   if (m.tipo === 'transferencia') {
     icono = '🔁';
@@ -70,6 +72,7 @@ function itemMovimiento(m) {
   } else {
     const c = categoria(m.categoria_id);
     icono = c.emoji;
+    fondo = fondoIcono(c.color);
     titulo = m.titulo || c.nombre;
     sub = (m.subtitulo ? m.subtitulo + ' · ' : '') + c.nombre + ' · ' + cuenta(m.cuenta_id).nombre + (m.moneda !== 'PEN' ? ' · ≈ ' + dinero(m.monto_pen) : '');
     clase = m.tipo === 'ingreso' ? 'pos' : '';
@@ -77,7 +80,7 @@ function itemMovimiento(m) {
     etiquetaAmb = ambs.length > 1 ? 'Varios ámbitos' : (ambs[0] && ambs[0] !== 'personal' ? (ambito(ambs[0]).emoji + ' ' + ambito(ambs[0]).nombre).trim() : '');
   }
   const monto = (m.tipo === 'ingreso' ? '+' : '') + dinero(m.monto, m.moneda);
-  return '<div class="item" data-id="' + esc(m.id) + '"><div class="icono">' + esc(icono) + '</div>' +
+  return '<div class="item" data-id="' + esc(m.id) + '"><div class="icono" style="' + fondo + '">' + esc(icono) + '</div>' +
     '<div class="cuerpo"><div class="titulo">' + esc(titulo) + (m.dividido ? ' ✂️' : '') + (deRol(m) ? ' 🤝' : '') +
     (m.estado === 'por_revisar' ? '<span class="etiqueta-mini">por revisar</span>' : '') +
     (etiquetaAmb ? '<span class="etiqueta-mini amb">' + esc(etiquetaAmb) + '</span>' : '') + '</div>' +

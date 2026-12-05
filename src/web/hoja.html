@@ -1,0 +1,131 @@
+<script>
+'use strict';
+// Hoja inferior al estilo iOS: sigue al dedo 1:1, resiste al subir (rubber-band), proyecta el
+// impulso al soltar y se mueve con un muelle que se puede agarrar a medio camino.
+// Física según "Designing Fluid Interfaces" (WWDC 2018).
+
+// Dónde se detendría algo lanzado a `velocidad` px/s con la desaceleración del scroll de iOS.
+function proyectar(velocidad, deceleracion = 0.998) {
+  return (velocidad / 1000) * deceleracion / (1 - deceleracion);
+}
+
+// Cuánto se mueve algo arrastrado `exceso` px más allá de su borde: cada vez menos.
+function rubberband(exceso, dimension, constante = 0.55) {
+  return (exceso * dimension * constante) / (dimension + constante * Math.abs(exceso));
+}
+
+// Al soltar: se cierra si el punto proyectado pasa la mitad de la hoja.
+function decidirCierre(desplazamiento, velocidad, alto) {
+  return desplazamiento + proyectar(velocidad) > alto / 2;
+}
+
+// Un paso del muelle (masa 1) con los parámetros de Apple: respuesta en segundos y
+// amortiguación (1 = sin rebote). Euler semi-implícito.
+function pasoResorte(e, objetivo, dt, respuesta = 0.35, amortiguacion = 1) {
+  const k = Math.pow(2 * Math.PI / respuesta, 2);
+  const c = 4 * Math.PI * amortiguacion / respuesta;
+  const v = e.v + (-k * (e.x - objetivo) - c * e.v) * dt;
+  return { x: e.x + v * dt, v: v };
+}
+
+// Velocidad del dedo al soltar (px/s) según las últimas muestras. Si el dedo se quedó quieto
+// más de 80 ms antes de soltar, la velocidad es 0: un arrastre rápido viejo no lanza la hoja.
+function velocidadAlSoltar(muestras, tSoltar) {
+  const a = muestras[0];
+  const b = muestras[muestras.length - 1];
+  if (tSoltar - b.t > 80 || b.t <= a.t) return 0;
+  return (b.y - a.y) / ((b.t - a.t) / 1000);
+}
+
+function prefiereMenosMovimiento() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function pantallaCelular() { return window.matchMedia('(max-width: 720px)').matches; }
+
+// Anima la entrada de `caja` y, en celular, la deja arrastrar desde el asa o el título.
+// `alCerrar` se llama cuando la salida termina. Con `sinEntrada`, la hoja ya estaba a la vista
+// (se reemplazó su contenido): aparece en su lugar, sin animar.
+function activarHoja(caja, alCerrar, opciones) {
+  const sinEntrada = !!(opciones && opciones.sinEntrada);
+  const comoHoja = pantallaCelular() && !prefiereMenosMovimiento();
+  let pos = { x: 0, v: 0 };
+  let raf = 0;
+  let saliendo = false;
+  const alto = () => caja.offsetHeight || 600;
+  const poner = x => { pos.x = x; caja.style.transform = 'translateY(' + x + 'px)'; };
+
+  function animarA(objetivo, alTerminar) {
+    cancelAnimationFrame(raf);
+    let antes = 0;
+    const paso = ahora => {
+      const dt = antes ? Math.min(0.032, (ahora - antes) / 1000) : 1 / 60;
+      antes = ahora;
+      pos = pasoResorte(pos, objetivo, dt);
+      poner(pos.x);
+      if (Math.abs(pos.x - objetivo) < 0.5 && Math.abs(pos.v) < 5) {
+        poner(objetivo);
+        pos.v = 0;
+        raf = 0;
+        if (alTerminar) alTerminar();
+        return;
+      }
+      raf = requestAnimationFrame(paso);
+    };
+    raf = requestAnimationFrame(paso);
+  }
+
+  function salir() {
+    if (saliendo) return;
+    saliendo = true;
+    if (comoHoja) { animarA(alto() + 40, alCerrar); return; }
+    const fotogramas = prefiereMenosMovimiento() ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.96)' }];
+    caja.animate(fotogramas, { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = alCerrar;
+  }
+
+  if (!comoHoja) {
+    if (!sinEntrada) caja.classList.add('aparece');
+    return { cerrar: salir };
+  }
+
+  const asa = document.createElement('div');
+  asa.className = 'asa';
+  asa.setAttribute('aria-hidden', 'true');
+  caja.insertBefore(asa, caja.firstChild);
+  if (sinEntrada) poner(0);
+  else { poner(alto()); animarA(0); }
+
+  // Solo el asa y el título arrastran: el resto de la hoja hace scroll normal.
+  const agarres = [asa].concat(Array.from(caja.querySelectorAll('.titulo-modal')));
+  agarres.forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      cancelAnimationFrame(raf); // se puede agarrar a medio camino, incluso saliendo
+      saliendo = false;
+      el.setPointerCapture(e.pointerId);
+      const origen = e.clientY - pos.x; // respeta dónde se agarró
+      const muestras = [{ y: e.clientY, t: e.timeStamp }];
+      const mover = ev => {
+        const d = ev.clientY - origen;
+        poner(d >= 0 ? d : -rubberband(-d, alto()));
+        muestras.push({ y: ev.clientY, t: ev.timeStamp });
+        while (muestras.length > 2 && ev.timeStamp - muestras[0].t > 100) muestras.shift();
+      };
+      const soltar = ev => {
+        el.removeEventListener('pointermove', mover);
+        el.removeEventListener('pointerup', soltar);
+        el.removeEventListener('pointercancel', soltar);
+        const velocidad = velocidadAlSoltar(muestras, ev.timeStamp);
+        pos.v = velocidad; // la animación sigue a la velocidad del dedo
+        if (decidirCierre(pos.x, velocidad, alto())) alCerrarPorGesto();
+        else animarA(0);
+      };
+      el.addEventListener('pointermove', mover);
+      el.addEventListener('pointerup', soltar);
+      el.addEventListener('pointercancel', soltar);
+    });
+  });
+
+  // Cerrar arrastrando pasa por cerrarModal (quita la atenuación) y vuelve aquí a salir().
+  function alCerrarPorGesto() { cerrarModal(); }
+
+  return { cerrar: salir };
+}
+</script>
